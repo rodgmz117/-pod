@@ -1014,7 +1014,7 @@ export default function Admin() {
             </button>
             <button onClick={exportCSV} disabled={visible.length === 0} title={`Export ${filter === 'all' ? 'all' : filter} guests`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 text-muted hover:text-ink transition-colors disabled:opacity-40">
-              <Download className="h-3 w-3" /> Export{filter !== 'all' ? ` (${filter})` : ''}
+              <Download className="h-3 w-3" /> Export ({filter})
             </button>
             <button onClick={loadGuests} disabled={loading} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors disabled:opacity-40 shrink-0" title="Refresh">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
