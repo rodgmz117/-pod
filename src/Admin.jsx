@@ -1132,7 +1132,7 @@ export default function Admin() {
                           ) : (
                             <p className="font-body text-xs text-ink truncate">{g.household_name}</p>
                           )}
-                          {g.email_sent && <p className="font-subheading text-[8px] uppercase tracking-wide text-primary/60 mt-0.5">Invited</p>}
+                          {g.email_sent && <p className="font-subheading text-[8px] uppercase tracking-wide text-primary/60 mt-0.5">Emailed</p>}
                         </td>
                         <td className="px-4 py-3.5 w-20">
                           {isEditing
