@@ -996,10 +996,10 @@ export default function Admin() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] text-muted hover:text-ink transition-colors disabled:opacity-40">
               <Download className="h-3 w-3" /> Export
             </button>
-            <button onClick={loadGuests} disabled={loading} className="p-2 rounded-full text-muted hover:text-ink transition-colors" title="Refresh">
+            <button onClick={loadGuests} disabled={loading} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors disabled:opacity-40" title="Refresh">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button onClick={logout} className="p-2 rounded-full text-muted hover:text-ink transition-colors" title="Sign out">
+            <button onClick={logout} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors" title="Sign out">
               <LogOut className="h-3.5 w-3.5" />
             </button>
           </div>
