@@ -244,7 +244,15 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
     }
   }
 
-  const previewName = withEmail[0]?.primary_guest_name?.split(' ')[0] || 'Guest'
+  const previewGuest = withEmail[0]
+  const previewName = previewGuest?.primary_guest_name?.split(' ')[0] || 'Guest'
+  const previewPartner = (previewGuest?.party_members || []).find(m => m.attending && m.name?.trim())
+  const previewPartnerName = previewPartner?.name?.trim().split(' ')[0]
+  const previewConfirmed = previewGuest?.rsvp_status === 'attending'
+  const previewMeals = [
+    previewGuest?.primary_meal_choice ? { name: previewName, meal: previewGuest.primary_meal_choice } : null,
+    previewPartner?.meal_choice ? { name: previewPartnerName, meal: previewPartner.meal_choice } : null,
+  ].filter(Boolean)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
@@ -392,13 +400,22 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
                   <p className="font-body text-xs text-muted"><span className="text-ink font-medium">Subject:</span> {subject || '—'}</p>
                 </div>
                 <div className="border-t border-divider pt-3">
-                  <p className="font-body text-sm text-ink mb-1">Dear {previewName},</p>
+                  <p className="font-body text-sm text-ink mb-1">Dear {previewName}{previewPartnerName ? ` and ${previewPartnerName}` : ''},</p>
                   <p className="font-body text-xs text-muted line-clamp-2">{body}</p>
-                  <div className="mt-2.5">
-                    <span className="inline-block bg-primary text-white font-body text-xs font-semibold px-4 py-1.5 rounded-full">RSVP Now</span>
-                  </div>
-                  {formatDeadline(rsvpDeadline) && (
-                    <p className="font-body text-xs text-muted/70 italic mt-3">Kindly respond by {formatDeadline(rsvpDeadline)}.</p>
+                  {previewMeals.length > 0 && (
+                    <p className="font-body text-xs text-muted/70 mt-2">
+                      Meal{previewMeals.length > 1 ? 's' : ''}: {previewMeals.map(m => `${m.name} — ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join(' · ')}
+                    </p>
+                  )}
+                  {!previewConfirmed && (
+                    <>
+                      <div className="mt-2.5">
+                        <span className="inline-block bg-primary text-white font-body text-xs font-semibold px-4 py-1.5 rounded-full">RSVP Now</span>
+                      </div>
+                      {formatDeadline(rsvpDeadline) && (
+                        <p className="font-body text-xs text-muted/70 italic mt-3">Kindly respond by {formatDeadline(rsvpDeadline)}.</p>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

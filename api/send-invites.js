@@ -31,19 +31,28 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Test email address is required.' })
   }
 
+  const SELECT_FIELDS = 'id, primary_guest_name, email, rsvp_status, primary_meal_choice, party_members'
+
   let toSend = []
   if (isTest) {
-    toSend = [{ id: null, primary_guest_name: 'Guest', email: testEmail.trim() }]
+    toSend = [{
+      id: null,
+      primary_guest_name: 'Guest',
+      email: testEmail.trim(),
+      rsvp_status: 'attending',
+      primary_meal_choice: 'beef',
+      party_members: [{ name: 'Guest Two', attending: true, meal_choice: 'fish' }],
+    }]
   } else if (Array.isArray(recipients)) {
     // Specific emails selected from admin checkboxes
     const { data } = await supabase
       .from('guests')
-      .select('id, primary_guest_name, email')
+      .select(SELECT_FIELDS)
       .in('email', recipients)
     toSend = data || []
   } else {
     // Bulk modes: 'pending' or 'all'
-    let query = supabase.from('guests').select('id, primary_guest_name, email').not('email', 'is', null).neq('email', '')
+    let query = supabase.from('guests').select(SELECT_FIELDS).not('email', 'is', null).neq('email', '')
     if (recipients === 'pending') query = query.eq('rsvp_status', 'pending')
     const { data, error } = await query
     if (error) return res.status(500).json({ error: 'Could not fetch guests.' })
@@ -57,13 +66,23 @@ export default async function handler(req, res) {
   for (const guest of toSend) {
     if (!guest.email) continue
     const firstName = guest.primary_guest_name?.split(' ')[0] || 'Guest'
+    const isConfirmed = guest.rsvp_status === 'attending'
     const rsvpUrl   = `${SITE_URL}/#rsvp?name=${encodeURIComponent(guest.primary_guest_name)}`
+
+    const attendingPartner = (guest.party_members || []).find(m => m.attending && m.name?.trim())
+    const partnerFirstName = attendingPartner?.name?.trim().split(' ')[0]
+
+    const meals = [
+      guest.primary_meal_choice ? { name: firstName, meal: guest.primary_meal_choice } : null,
+      attendingPartner?.meal_choice ? { name: partnerFirstName, meal: attendingPartner.meal_choice } : null,
+    ].filter(Boolean)
+
     try {
       const { error } = await resend.emails.send({
         from: FROM_EMAIL,
         to:   guest.email,
         subject,
-        html: buildHtml({ firstName, body, rsvpUrl, deadlineText }),
+        html: buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }),
       })
       if (error) { errors.push(`${guest.primary_guest_name}: ${error.message}`); failed++ }
       else { if (guest.id) sentIds.push(guest.id); sent++ }
@@ -83,13 +102,35 @@ export default async function handler(req, res) {
   return res.status(200).json({ sent, failed, errors })
 }
 
+function capitalize(s) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s
+}
+
 function formatDeadline(dateStr) {
   if (!dateStr) return null
   const [y, m, d] = dateStr.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
-function buildHtml({ firstName, body, rsvpUrl, deadlineText }) {
+function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }) {
+  const greeting = partnerFirstName ? `Dear ${firstName} and ${partnerFirstName},` : `Dear ${firstName},`
+
+  const mealLine = meals.length > 0
+    ? `<p style="margin:28px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#7A6A5A;line-height:1.7;">
+        We have ${meals.length > 1 ? 'your meal selections' : 'your meal selection'} down as: ${meals.map(m => `<strong>${m.name}</strong> &mdash; ${capitalize(m.meal)}`).join(' &nbsp;&middot;&nbsp; ')}.
+      </p>`
+    : ''
+
+  const cta = isConfirmed ? '' : `
+      <table cellpadding="0" cellspacing="0" style="margin:40px auto 0;">
+        <tr><td align="center" style="background:#C46420;border-radius:100px;">
+          <a href="${rsvpUrl}" style="display:block;padding:15px 48px;color:white;text-decoration:none;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;">RSVP Now</a>
+        </td></tr>
+      </table>
+      ${deadlineText ? `<p style="margin:36px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#9A8A7A;line-height:1.7;font-style:italic;text-align:center;">
+        Kindly respond by ${deadlineText}.
+      </p>` : ''}`
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,18 +152,10 @@ function buildHtml({ firstName, body, rsvpUrl, deadlineText }) {
 
   <tr>
     <td style="background:#FFFFFF;border-radius:20px;border:1px solid #E8E0D8;padding:48px 52px;">
-      <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:16px;color:#1A1A1A;line-height:1.8;">Dear ${firstName},</p>
+      <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:16px;color:#1A1A1A;line-height:1.8;">${greeting}</p>
       <p style="margin:0;font-family:Georgia,serif;font-size:16px;color:#2C2C2C;line-height:1.9;">${body.replace(/\n/g, '<br>')}</p>
-
-      <table cellpadding="0" cellspacing="0" style="margin:40px auto 0;">
-        <tr><td align="center" style="background:#C46420;border-radius:100px;">
-          <a href="${rsvpUrl}" style="display:block;padding:15px 48px;color:white;text-decoration:none;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;">RSVP Now</a>
-        </td></tr>
-      </table>
-
-      ${deadlineText ? `<p style="margin:36px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#9A8A7A;line-height:1.7;font-style:italic;text-align:center;">
-        Kindly respond by ${deadlineText}.
-      </p>` : ''}
+      ${mealLine}
+      ${cta}
     </td>
   </tr>
 
