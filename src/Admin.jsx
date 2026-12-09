@@ -46,25 +46,35 @@ function splitPartyMembers(members) {
   })
 }
 
-function toCSV(guests) {
+function toCSV(guests, statusFilter = 'all') {
   const cols = ['household_name', 'guest_name', 'role', 'rsvp_status', 'attending', 'meal_choice', 'dietary_notes', 'email', 'max_guests_allotted']
   const esc  = v => `"${String(v ?? '').replace(/"/g, '""')}"`
 
   const attendingLabel = (status, flag) =>
     status === 'attending' ? (flag ? 'Yes' : 'No') : status === 'declined' ? 'No' : 'Pending'
 
+  // When exporting the "attending" filter, this is almost always for a headcount/catering
+  // list, so people who personally aren't coming (even within an otherwise-attending
+  // household) shouldn't show up as noise — drop anyone whose own status isn't "Yes".
+  const include = label => statusFilter !== 'attending' || label === 'Yes'
+
   const rows = []
   guests.forEach(g => {
     const status = g.rsvp_status || 'pending'
-    rows.push([
-      g.household_name, g.primary_guest_name, 'Primary', status,
-      attendingLabel(status, g.primary_attending), g.primary_meal_choice, g.dietary_restrictions,
-      g.email, g.max_guests_allotted,
-    ])
+    const primaryLabel = attendingLabel(status, g.primary_attending)
+    if (include(primaryLabel)) {
+      rows.push([
+        g.household_name, g.primary_guest_name, 'Primary', status,
+        primaryLabel, g.primary_meal_choice, g.dietary_restrictions,
+        g.email, g.max_guests_allotted,
+      ])
+    }
     ;(g.party_members || []).filter(m => m.name?.trim()).forEach(m => {
+      const memberLabel = attendingLabel(status, m.attending)
+      if (!include(memberLabel)) return
       rows.push([
         g.household_name, m.name, 'Plus-one', status,
-        attendingLabel(status, m.attending), m.meal_choice, m.dietary_notes,
+        memberLabel, m.meal_choice, m.dietary_notes,
         g.email, g.max_guests_allotted,
       ])
     })
@@ -944,7 +954,7 @@ export default function Admin() {
 
   const exportCSV = () => {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([toCSV(visible)], { type: 'text/csv' }))
+    a.href = URL.createObjectURL(new Blob([toCSV(visible, filter)], { type: 'text/csv' }))
     a.download = `guests-${filter}-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
   }
