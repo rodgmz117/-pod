@@ -858,9 +858,10 @@ export default function Admin() {
   }
 
   const removeGuest = async (id) => {
+    const guest = guests.find(g => g._id === id)
+    if (!window.confirm(`Delete ${guest?.primary_guest_name || 'this guest'}? This can't be undone.`)) return
     setGuests(gs => gs.filter(g => g._id !== id))
     setSelected(s => { const n = new Set(s); n.delete(id); return n })
-    const guest = guests.find(g => g._id === id)
     if (guest?.id) await deleteGuest(guest.id)
   }
 
@@ -1194,21 +1195,21 @@ export default function Admin() {
                             <span className="font-body text-xs text-muted truncate block">{g.dietary_restrictions || '—'}</span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 w-24">
+                        <td className="px-4 py-3.5 w-28">
                           {isEditing ? (
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-2">
                               <button onClick={saveEdit} className="font-body text-[10px] px-2 py-1 rounded-full bg-primary text-white font-medium">Save</button>
                               <button onClick={cancelEdit} className="font-body text-[10px] px-2 py-1 rounded-full border border-divider text-muted hover:text-ink transition-colors">Cancel</button>
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <button onClick={e => { e.stopPropagation(); startEdit(g) }} className="p-1.5 -m-1.5 text-muted hover:text-ink transition-colors" title="Edit">
-                                <Pencil className="h-3.5 w-3.5" />
-                              </button>
-                              <button onClick={e => { e.stopPropagation(); removeGuest(g._id) }} className="p-1.5 -m-1.5 text-muted hover:text-rose-400 transition-colors" title="Delete">
+                              <button onClick={() => removeGuest(g._id)} title="Delete"
+                                className="p-1.5 -m-1.5 ml-1 pl-3 border-l border-divider text-muted/50 hover:text-rose-400 transition-colors">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
+                          ) : (
+                            <button onClick={e => { e.stopPropagation(); startEdit(g) }}
+                              className="p-1.5 -m-1.5 text-muted hover:text-ink transition-colors opacity-0 group-hover:opacity-100 transition-opacity" title="Edit">
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
                           )}
                         </td>
                         <td className="px-4 py-3.5 pr-5 w-10 text-right" onClick={e => e.stopPropagation()}>
