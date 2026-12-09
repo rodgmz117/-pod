@@ -973,7 +973,7 @@ export default function Admin() {
             </p>
             <span className="font-subheading text-[9px] uppercase tracking-[0.2em] text-muted hidden sm:block ml-2">· Admin</span>
           </div>
-          <div className="flex items-center flex-wrap gap-2 sm:shrink-0">
+          <div className="flex items-center flex-wrap justify-center sm:justify-start gap-2 sm:shrink-0">
             <label className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider cursor-pointer">
               <span className="font-subheading text-[9px] uppercase tracking-[0.15em] text-muted">RSVP by</span>
               <input type="date" value={rsvpDeadline} onChange={e => saveDeadline(e.target.value)}
