@@ -115,7 +115,7 @@ function formatDeadline(dateStr) {
 function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }) {
   const greeting = partnerFirstName ? `Dear ${firstName} and ${partnerFirstName},` : `Dear ${firstName},`
 
-  const mealList = meals.map(m => `<strong>${m.name}</strong> &mdash; ${capitalize(m.meal)}`).join('<br>')
+  const mealList = meals.map(m => `<strong>${m.name}</strong>: ${capitalize(m.meal)}`).join('<br>')
 
   // Admins can place a {{meals}} token in the body where the meal list should appear;
   // if they don't, fall back to appending it as its own line after the body.

@@ -184,8 +184,8 @@ function formatDeadline(dateStr) {
 
 function EmailModal({ guests, rsvpDeadline, onClose }) {
   const [step, setStep]           = useState('recipients')
-  const [subject, setSubject]     = useState("You're confirmed — Rod & Paean, March 27, 2027")
-  const [body, setBody]           = useState("We are so honored that you'll be celebrating our wedding day with us — thank you for confirming!\n\nHere are the details:\nSaturday, March 27, 2027\nCeremony at 5:00 PM\nMontage Laguna Beach\n30801 Coast Hwy, Laguna Beach, CA 92651\n\nWe have your meal choices noted as:\n\n{{meals}}\n\nWe understand things can change, so please email us if you can no longer attend at paean@sohappitogether.com.\n\nWith love,\nRod & Paean")
+  const [subject, setSubject]     = useState("You're confirmed: Rod & Paean, March 27, 2027")
+  const [body, setBody]           = useState("We are so honored that you'll be celebrating our wedding day with us. Thank you for confirming!\n\nHere are the details:\nSaturday, March 27, 2027\nCeremony at 5:00 PM\nMontage Laguna Beach\n30801 Coast Hwy, Laguna Beach, CA 92651\n\nWe have your meal choices noted as:\n\n{{meals}}\n\nWe understand things can change, so please email us if you can no longer attend at paean@sohappitogether.com.\n\nWith love,\nRod & Paean")
   const [testEmail, setTestEmail] = useState('')
   const [result, setResult]       = useState(null)
   const [error, setError]         = useState('')
@@ -253,7 +253,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
     previewGuest?.primary_meal_choice ? { name: previewName, meal: previewGuest.primary_meal_choice } : null,
     previewPartner?.meal_choice ? { name: previewPartnerName, meal: previewPartner.meal_choice } : null,
   ].filter(Boolean)
-  const previewMealList = previewMeals.map(m => `${m.name} — ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join('\n')
+  const previewMealList = previewMeals.map(m => `${m.name}: ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join('\n')
   const previewBodyText = body.includes('{{meals}}')
     ? body.replace(/\{\{meals\}\}/g, previewMealList)
     : body + (previewMeals.length > 0 ? `\n\n${previewMealList}` : '')
