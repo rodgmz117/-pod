@@ -967,39 +967,39 @@ export default function Admin() {
       {/* Top bar */}
       <div className="sticky top-0 z-10 border-b border-divider backdrop-blur-md" style={{ background: 'rgba(14,4,6,0.95)' }}>
         <div className="max-w-7xl mx-auto px-6 sm:px-10 py-3 sm:h-14 sm:py-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-          <div className="flex items-baseline min-w-0">
+          <div className="flex items-baseline justify-center sm:justify-start min-w-0">
             <p className="font-serif uppercase tracking-[0.15em] text-base sm:text-lg whitespace-nowrap -mr-[0.15em]">
               <span className="text-ink">Rod</span> <span className="text-primary">&amp;</span> <span className="silver-metallic">Paean</span>
             </p>
             <span className="font-subheading text-[9px] uppercase tracking-[0.2em] text-muted hidden sm:block ml-2">· Admin</span>
           </div>
-          <div className="flex items-center flex-wrap justify-center sm:justify-start gap-2 sm:shrink-0">
-            <label className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider cursor-pointer">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-6 px-6 sm:mx-0 sm:px-0 sm:overflow-visible sm:shrink-0">
+            <label className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider cursor-pointer shrink-0">
               <span className="font-subheading text-[9px] uppercase tracking-[0.15em] text-muted">RSVP by</span>
               <input type="date" value={rsvpDeadline} onChange={e => saveDeadline(e.target.value)}
                 className="bg-transparent font-body text-xs text-ink focus:outline-none [color-scheme:dark]" />
             </label>
             <button onClick={toggleLock}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-subheading text-[9px] uppercase tracking-[0.15em] transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 transition-colors ${
                 rsvpLocked ? 'bg-rose-900/40 text-rose-400 border border-rose-500/20' : 'bg-surface border border-divider text-muted hover:text-ink'
               }`}>
               {rsvpLocked ? <><Lock className="h-3 w-3" /> Locked</> : <><Unlock className="h-3 w-3" /> Lock RSVPs</>}
             </button>
-            <button onClick={() => setShowImport(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] text-muted hover:text-ink transition-colors">
+            <button onClick={() => setShowImport(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 text-muted hover:text-ink transition-colors">
               <Upload className="h-3 w-3" /> Import
             </button>
             <button onClick={() => setShowEmail(true)} disabled={guests.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full btn-amber-gradient text-white font-subheading text-[9px] uppercase tracking-[0.15em] font-semibold disabled:opacity-40 transition-opacity">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full btn-amber-gradient text-white font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 font-semibold disabled:opacity-40 transition-opacity">
               <Mail className="h-3 w-3" /> Email Guests
             </button>
             <button onClick={exportCSV} disabled={guests.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] text-muted hover:text-ink transition-colors disabled:opacity-40">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 text-muted hover:text-ink transition-colors disabled:opacity-40">
               <Download className="h-3 w-3" /> Export
             </button>
-            <button onClick={loadGuests} disabled={loading} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors disabled:opacity-40" title="Refresh">
+            <button onClick={loadGuests} disabled={loading} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors disabled:opacity-40 shrink-0" title="Refresh">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button onClick={logout} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors" title="Sign out">
+            <button onClick={logout} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors shrink-0" title="Sign out">
               <LogOut className="h-3.5 w-3.5" />
             </button>
           </div>
