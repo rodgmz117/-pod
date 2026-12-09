@@ -1194,18 +1194,18 @@ export default function Admin() {
                             <span className="font-body text-xs text-muted truncate block">{g.dietary_restrictions || '—'}</span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 w-16">
+                        <td className="px-4 py-3.5 w-24">
                           {isEditing ? (
                             <div className="flex items-center gap-1">
                               <button onClick={saveEdit} className="font-body text-[10px] px-2 py-1 rounded-full bg-primary text-white font-medium">Save</button>
                               <button onClick={cancelEdit} className="font-body text-[10px] px-2 py-1 rounded-full border border-divider text-muted hover:text-ink transition-colors">Cancel</button>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <button onClick={e => { e.stopPropagation(); startEdit(g) }} className="text-muted hover:text-ink transition-colors" title="Edit">
+                            <div className="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <button onClick={e => { e.stopPropagation(); startEdit(g) }} className="p-1.5 -m-1.5 text-muted hover:text-ink transition-colors" title="Edit">
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
-                              <button onClick={e => { e.stopPropagation(); removeGuest(g._id) }} className="text-muted hover:text-rose-400 transition-colors" title="Delete">
+                              <button onClick={e => { e.stopPropagation(); removeGuest(g._id) }} className="p-1.5 -m-1.5 text-muted hover:text-rose-400 transition-colors" title="Delete">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
