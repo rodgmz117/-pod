@@ -185,7 +185,7 @@ function formatDeadline(dateStr) {
 function EmailModal({ guests, rsvpDeadline, onClose }) {
   const [step, setStep]           = useState('recipients')
   const [subject, setSubject]     = useState("You're confirmed — Rod & Paean, March 27, 2027")
-  const [body, setBody]           = useState("Thank you for confirming your attendance at the wedding. We have your meal choices noted as:\n\n{{meals}}\n\nWe understand things can change, so please email us if you can no longer attend at paean@sohappitogether.com.")
+  const [body, setBody]           = useState("We are so honored that you'll be celebrating our wedding day with us — thank you for confirming!\n\nHere are the details:\nSaturday, March 27, 2027\nCeremony at 5:00 PM\nMontage Laguna Beach\n30801 Coast Hwy, Laguna Beach, CA 92651\n\nWe have your meal choices noted as:\n\n{{meals}}\n\nWe understand things can change, so please email us if you can no longer attend at paean@sohappitogether.com.")
   const [testEmail, setTestEmail] = useState('')
   const [result, setResult]       = useState(null)
   const [error, setError]         = useState('')
@@ -253,7 +253,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
     previewGuest?.primary_meal_choice ? { name: previewName, meal: previewGuest.primary_meal_choice } : null,
     previewPartner?.meal_choice ? { name: previewPartnerName, meal: previewPartner.meal_choice } : null,
   ].filter(Boolean)
-  const previewMealList = previewMeals.map(m => `${m.name} — ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join(' · ')
+  const previewMealList = previewMeals.map(m => `${m.name} — ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join('\n')
   const previewBodyText = body.includes('{{meals}}')
     ? body.replace(/\{\{meals\}\}/g, previewMealList)
     : body + (previewMeals.length > 0 ? `\n\n${previewMealList}` : '')
@@ -392,7 +392,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
 
               <div>
                 <p className="font-subheading text-[9px] uppercase tracking-[0.2em] text-muted mb-2">Message body</p>
-                <textarea value={body} onChange={e => setBody(e.target.value)} rows={6}
+                <textarea value={body} onChange={e => setBody(e.target.value)} rows={11}
                   className="w-full bg-surface-2 border border-divider rounded-xl px-4 py-3 font-body text-sm text-ink placeholder:text-muted/40 focus:outline-none focus:border-primary/40 transition-colors resize-none" />
               </div>
 
