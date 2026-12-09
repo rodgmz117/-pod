@@ -47,10 +47,30 @@ function splitPartyMembers(members) {
 }
 
 function toCSV(guests) {
-  const cols = ['household_name', 'primary_guest_name', 'salutation', 'plus_one_name', 'max_guests_allotted', 'email', 'rsvp_status', 'primary_meal_choice', 'dietary_restrictions']
+  const cols = ['household_name', 'guest_name', 'role', 'rsvp_status', 'attending', 'meal_choice', 'dietary_notes', 'email', 'max_guests_allotted']
   const esc  = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const rows = guests.map(g => cols.map(c => esc(c === 'rsvp' && !g.rsvp ? 'pending' : (g[c] ?? ''))).join(','))
-  return [cols.join(','), ...rows].join('\n')
+
+  const attendingLabel = (status, flag) =>
+    status === 'attending' ? (flag ? 'Yes' : 'No') : status === 'declined' ? 'No' : 'Pending'
+
+  const rows = []
+  guests.forEach(g => {
+    const status = g.rsvp_status || 'pending'
+    rows.push([
+      g.household_name, g.primary_guest_name, 'Primary', status,
+      attendingLabel(status, g.primary_attending), g.primary_meal_choice, g.dietary_restrictions,
+      g.email, g.max_guests_allotted,
+    ])
+    ;(g.party_members || []).filter(m => m.name?.trim()).forEach(m => {
+      rows.push([
+        g.household_name, m.name, 'Plus-one', status,
+        attendingLabel(status, m.attending), m.meal_choice, m.dietary_notes,
+        g.email, g.max_guests_allotted,
+      ])
+    })
+  })
+
+  return [cols.join(','), ...rows.map(r => r.map(esc).join(','))].join('\n')
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -924,8 +944,8 @@ export default function Admin() {
 
   const exportCSV = () => {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([toCSV(guests)], { type: 'text/csv' }))
-    a.download = `guests-${new Date().toISOString().slice(0, 10)}.csv`
+    a.href = URL.createObjectURL(new Blob([toCSV(visible)], { type: 'text/csv' }))
+    a.download = `guests-${filter}-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
   }
 
@@ -992,9 +1012,9 @@ export default function Admin() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full btn-amber-gradient text-white font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 font-semibold disabled:opacity-40 transition-opacity">
               <Mail className="h-3 w-3" /> Email Guests
             </button>
-            <button onClick={exportCSV} disabled={guests.length === 0}
+            <button onClick={exportCSV} disabled={visible.length === 0} title={`Export ${filter === 'all' ? 'all' : filter} guests`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-divider font-subheading text-[9px] uppercase tracking-[0.15em] whitespace-nowrap shrink-0 text-muted hover:text-ink transition-colors disabled:opacity-40">
-              <Download className="h-3 w-3" /> Export
+              <Download className="h-3 w-3" /> Export{filter !== 'all' ? ` (${filter})` : ''}
             </button>
             <button onClick={loadGuests} disabled={loading} className="p-2 rounded-full bg-surface border border-divider text-muted hover:text-ink transition-colors disabled:opacity-40 shrink-0" title="Refresh">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
