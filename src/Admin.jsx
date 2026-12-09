@@ -184,8 +184,8 @@ function formatDeadline(dateStr) {
 
 function EmailModal({ guests, rsvpDeadline, onClose }) {
   const [step, setStep]           = useState('recipients')
-  const [subject, setSubject]     = useState("You're invited — Rod & Paean, March 27, 2027")
-  const [body, setBody]           = useState("We would be so honored to celebrate our wedding day with you. We've reserved a place in your name.")
+  const [subject, setSubject]     = useState("You're confirmed — Rod & Paean, March 27, 2027")
+  const [body, setBody]           = useState("Thank you for confirming your attendance at the wedding. We have your meal choices noted as:\n\n{{meals}}\n\nWe understand things can change, so please email us if you can no longer attend at paean@sohappitogether.com.")
   const [testEmail, setTestEmail] = useState('')
   const [result, setResult]       = useState(null)
   const [error, setError]         = useState('')
@@ -253,6 +253,10 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
     previewGuest?.primary_meal_choice ? { name: previewName, meal: previewGuest.primary_meal_choice } : null,
     previewPartner?.meal_choice ? { name: previewPartnerName, meal: previewPartner.meal_choice } : null,
   ].filter(Boolean)
+  const previewMealList = previewMeals.map(m => `${m.name} — ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join(' · ')
+  const previewBodyText = body.includes('{{meals}}')
+    ? body.replace(/\{\{meals\}\}/g, previewMealList)
+    : body + (previewMeals.length > 0 ? `\n\n${previewMealList}` : '')
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
@@ -388,7 +392,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
 
               <div>
                 <p className="font-subheading text-[9px] uppercase tracking-[0.2em] text-muted mb-2">Message body</p>
-                <textarea value={body} onChange={e => setBody(e.target.value)} rows={4}
+                <textarea value={body} onChange={e => setBody(e.target.value)} rows={6}
                   className="w-full bg-surface-2 border border-divider rounded-xl px-4 py-3 font-body text-sm text-ink placeholder:text-muted/40 focus:outline-none focus:border-primary/40 transition-colors resize-none" />
               </div>
 
@@ -401,12 +405,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
                 </div>
                 <div className="border-t border-divider pt-3">
                   <p className="font-body text-sm text-ink mb-1">Dear {previewName}{previewPartnerName ? ` and ${previewPartnerName}` : ''},</p>
-                  <p className="font-body text-xs text-muted line-clamp-2">{body}</p>
-                  {previewMeals.length > 0 && (
-                    <p className="font-body text-xs text-muted/70 mt-2">
-                      Meal{previewMeals.length > 1 ? 's' : ''}: {previewMeals.map(m => `${m.name} — ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join(' · ')}
-                    </p>
-                  )}
+                  <p className="font-body text-xs text-muted" style={{ whiteSpace: 'pre-line' }}>{previewBodyText}</p>
                   {!previewConfirmed && (
                     <>
                       <div className="mt-2.5">

@@ -10,7 +10,7 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 
 const FROM_EMAIL    = 'Rod & Paean <noreply@rodandpae.com>'
 const SITE_URL      = process.env.SITE_URL || 'https://www.rodandpae.com'
-const CONTACT_EMAIL = 'rodgmz@gmail.com'
+const CONTACT_EMAIL = 'paean@sohappitogether.com'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -115,11 +115,16 @@ function formatDeadline(dateStr) {
 function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }) {
   const greeting = partnerFirstName ? `Dear ${firstName} and ${partnerFirstName},` : `Dear ${firstName},`
 
-  const mealLine = meals.length > 0
-    ? `<p style="margin:28px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#7A6A5A;line-height:1.7;">
-        We have ${meals.length > 1 ? 'your meal selections' : 'your meal selection'} down as: ${meals.map(m => `<strong>${m.name}</strong> &mdash; ${capitalize(m.meal)}`).join(' &nbsp;&middot;&nbsp; ')}.
-      </p>`
-    : ''
+  const mealList = meals.map(m => `<strong>${m.name}</strong> &mdash; ${capitalize(m.meal)}`).join(' &nbsp;&middot;&nbsp; ')
+
+  // Admins can place a {{meals}} token in the body where the meal list should appear;
+  // if they don't, fall back to appending it as its own line after the body.
+  let bodyHtml = body.replace(/\n/g, '<br>')
+  if (bodyHtml.includes('{{meals}}')) {
+    bodyHtml = bodyHtml.replace(/\{\{meals\}\}/g, mealList)
+  } else if (meals.length > 0) {
+    bodyHtml += `<br><br>${mealList}`
+  }
 
   const cta = isConfirmed ? '' : `
       <table cellpadding="0" cellspacing="0" style="margin:40px auto 0;">
@@ -153,8 +158,7 @@ function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, i
   <tr>
     <td style="background:#FFFFFF;border-radius:20px;border:1px solid #E8E0D8;padding:48px 52px;">
       <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:16px;color:#1A1A1A;line-height:1.8;">${greeting}</p>
-      <p style="margin:0;font-family:Georgia,serif;font-size:16px;color:#2C2C2C;line-height:1.9;">${body.replace(/\n/g, '<br>')}</p>
-      ${mealLine}
+      <p style="margin:0;font-family:Georgia,serif;font-size:16px;color:#2C2C2C;line-height:1.9;">${bodyHtml}</p>
       ${cta}
     </td>
   </tr>
