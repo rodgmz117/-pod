@@ -47,7 +47,7 @@ function splitPartyMembers(members) {
 }
 
 function toCSV(guests, statusFilter = 'all') {
-  const cols = ['household_name', 'guest_name', 'role', 'rsvp_status', 'attending', 'meal_choice', 'dietary_notes', 'email', 'max_guests_allotted']
+  const cols = ['household_name', 'guest_name', 'title', 'role', 'rsvp_status', 'attending', 'meal_choice', 'dietary_notes', 'email', 'max_guests_allotted']
   const esc  = v => `"${String(v ?? '').replace(/"/g, '""')}"`
 
   const attendingLabel = (status, flag) =>
@@ -64,7 +64,7 @@ function toCSV(guests, statusFilter = 'all') {
     const primaryLabel = attendingLabel(status, g.primary_attending)
     if (include(primaryLabel)) {
       rows.push([
-        g.household_name, g.primary_guest_name, 'Primary', status,
+        g.household_name, g.primary_guest_name, g.salutation, 'Primary', status,
         primaryLabel, g.primary_meal_choice, g.dietary_restrictions,
         g.email, g.max_guests_allotted,
       ])
@@ -73,7 +73,7 @@ function toCSV(guests, statusFilter = 'all') {
       const memberLabel = attendingLabel(status, m.attending)
       if (!include(memberLabel)) return
       rows.push([
-        g.household_name, m.name, 'Plus-one', status,
+        g.household_name, m.name, '', 'Plus-one', status,
         memberLabel, m.meal_choice, m.dietary_notes,
         g.email, g.max_guests_allotted,
       ])
