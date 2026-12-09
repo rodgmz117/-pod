@@ -231,6 +231,12 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
         body:    JSON.stringify({
           recipients: isTest ? 'test' : withEmail.map(g => g.email),
           testEmail:  isTest ? testEmail : undefined,
+          sampleGuest: isTest && withEmail[0] ? {
+            primary_guest_name:  withEmail[0].primary_guest_name,
+            rsvp_status:         withEmail[0].rsvp_status,
+            primary_meal_choice: withEmail[0].primary_meal_choice,
+            party_members:       withEmail[0].party_members,
+          } : undefined,
           subject, body,
         }),
       })

@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Unauthorized' })
   }
 
-  const { recipients, testEmail, subject, body } = req.body
+  const { recipients, testEmail, sampleGuest, subject, body } = req.body
   if (!subject?.trim() || !body?.trim()) {
     return res.status(400).json({ error: 'Subject and body are required.' })
   }
@@ -38,10 +38,11 @@ export default async function handler(req, res) {
     toSend = [{
       id: null,
       primary_guest_name: 'Guest',
-      email: testEmail.trim(),
       rsvp_status: 'attending',
       primary_meal_choice: 'beef',
       party_members: [{ name: 'Guest Two', attending: true, meal_choice: 'fish' }],
+      ...sampleGuest,
+      email: testEmail.trim(),
     }]
   } else if (Array.isArray(recipients)) {
     // Specific emails selected from admin checkboxes
