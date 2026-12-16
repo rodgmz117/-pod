@@ -168,7 +168,7 @@ function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, i
   <tr>
     <td style="padding:28px 0;text-align:center;">
       <p style="margin:0;font-family:Arial,sans-serif;font-size:11px;color:#B0A090;">
-        Questions? <a href="mailto:${CONTACT_EMAIL}" style="color:#C46420;text-decoration:none;">${CONTACT_EMAIL}</a>
+        Questions or changes? Just reply to this email.
       </p>
     </td>
   </tr>
