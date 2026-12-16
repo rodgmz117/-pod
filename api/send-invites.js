@@ -82,6 +82,7 @@ export default async function handler(req, res) {
       const { error } = await resend.emails.send({
         from: FROM_EMAIL,
         to:   guest.email,
+        reply_to: CONTACT_EMAIL,
         subject,
         html: buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }),
       })
