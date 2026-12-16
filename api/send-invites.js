@@ -64,8 +64,8 @@ export default async function handler(req, res) {
   const errors = []
   const sentIds = []
 
-  for (const guest of toSend) {
-    if (!guest.email) continue
+  const payloads = toSend.filter(g => g.email).map(guest => {
+    const email = guest.email.trim()
     const firstName = guest.primary_guest_name?.split(' ')[0] || 'Guest'
     const isConfirmed = guest.rsvp_status === 'attending'
     const rsvpUrl   = `${SITE_URL}/#rsvp?name=${encodeURIComponent(guest.primary_guest_name)}`
@@ -78,20 +78,42 @@ export default async function handler(req, res) {
       attendingPartner?.meal_choice ? { name: partnerFirstName, meal: attendingPartner.meal_choice } : null,
     ].filter(Boolean)
 
-    try {
-      const { error } = await resend.emails.send({
+    return {
+      guest,
+      email: {
         from: FROM_EMAIL,
-        to:   guest.email,
+        to:   email,
         replyTo: CONTACT_EMAIL,
         subject,
         html: buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }),
-      })
-      if (error) { errors.push(`${guest.primary_guest_name}: ${error.message}`); failed++ }
-      else { if (guest.id) sentIds.push(guest.id); sent++ }
-    } catch (e) {
-      errors.push(`${guest.primary_guest_name}: ${e.message}`)
-      failed++
+      },
     }
+  })
+
+  // Resend's batch endpoint accepts up to 100 personalized emails in a single
+  // request, which avoids the per-email rate limit a sequential loop would
+  // hit on a large guest list (and the individual results it rejects never
+  // show up in Resend's own email log, making failures look mysterious).
+  const BATCH_SIZE = 100
+  for (let i = 0; i < payloads.length; i += BATCH_SIZE) {
+    const chunk = payloads.slice(i, i + BATCH_SIZE)
+    const { data, error } = await resend.batch.send(
+      chunk.map(c => c.email),
+      { batchValidation: 'permissive' },
+    )
+
+    if (error) {
+      chunk.forEach(c => errors.push(`${c.guest.primary_guest_name}: ${error.message}`))
+      failed += chunk.length
+      continue
+    }
+
+    const failedByIndex = new Map((data?.errors || []).map(e => [e.index, e.message]))
+    chunk.forEach((c, idx) => {
+      const failMessage = failedByIndex.get(idx)
+      if (failMessage) { errors.push(`${c.guest.primary_guest_name}: ${failMessage}`); failed++ }
+      else { if (c.guest.id) sentIds.push(c.guest.id); sent++ }
+    })
   }
 
   if (sentIds.length > 0) {

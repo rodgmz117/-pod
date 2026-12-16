@@ -204,7 +204,7 @@ function Checkbox({ checked, indeterminate, onChange }) {
 }
 
 // ─── Email modal ──────────────────────────────────────────────────────────────
-const RECIPIENT_FILTERS = ['all', 'attending', 'declined', 'pending']
+const RECIPIENT_FILTERS = ['all', 'attending', 'declined', 'pending', 'unsent']
 
 function formatDeadline(dateStr) {
   if (!dateStr) return null
@@ -234,7 +234,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
     const q = recipientSearch.toLowerCase()
     return withEmailGuests.filter(g => {
       const matchSearch = !q || g.primary_guest_name?.toLowerCase().includes(q) || g.email?.toLowerCase().includes(q)
-      const matchFilter = recipientFilter === 'all' || g.rsvp_status === recipientFilter || (recipientFilter === 'pending' && !g.rsvp_status)
+      const matchFilter = recipientFilter === 'all' || g.rsvp_status === recipientFilter || (recipientFilter === 'pending' && !g.rsvp_status) || (recipientFilter === 'unsent' && !g.email_sent)
       return matchSearch && matchFilter
     })
   }, [withEmailGuests, recipientSearch, recipientFilter])
