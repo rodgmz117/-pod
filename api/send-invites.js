@@ -165,14 +165,6 @@ function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, i
     </td>
   </tr>
 
-  <tr>
-    <td style="padding:28px 0;text-align:center;">
-      <p style="margin:0;font-family:Arial,sans-serif;font-size:11px;color:#B0A090;">
-        Questions or changes? Just reply to this email.
-      </p>
-    </td>
-  </tr>
-
 </table>
 </td></tr>
 </table>

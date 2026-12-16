@@ -215,7 +215,7 @@ function formatDeadline(dateStr) {
 function EmailModal({ guests, rsvpDeadline, onClose }) {
   const [step, setStep]           = useState('recipients')
   const [subject, setSubject]     = useState("You're confirmed: Rod & Paean, March 27, 2027")
-  const [body, setBody]           = useState("We are so honored that you'll be celebrating our wedding day with us. Thank you for confirming!\n\nHere are the details:\nSaturday, March 27, 2027\nCeremony at 5:00 PM\nMontage Laguna Beach\n30801 Coast Hwy, Laguna Beach, CA 92651\n\nWe have your meal choices noted as:\n\n{{meals}}\n\nWith love,\nRod & Paean")
+  const [body, setBody]           = useState("We are so honored that you'll be celebrating our wedding day with us. Thank you for confirming!\n\nHere are the details:\nSaturday, March 27, 2027\nCeremony at 5:00 PM\nMontage Laguna Beach\n30801 Coast Hwy, Laguna Beach, CA 92651\n\nWe have your meal choices noted as:\n\n{{meals}}\n\nQuestions or changes? Just reply to this email.\n\nWith love,\nRod & Paean")
   const [testEmail, setTestEmail] = useState('')
   const [result, setResult]       = useState(null)
   const [error, setError]         = useState('')
@@ -453,7 +453,6 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
                     </>
                   )}
                 </div>
-                <p className="font-body text-xs text-muted/70 italic border-t border-divider mt-3 pt-3 text-center">Questions or changes? Just reply to this email.</p>
               </div>
 
               {/* Test send */}
