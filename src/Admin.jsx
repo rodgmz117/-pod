@@ -7,6 +7,12 @@ import { getAllGuests, insertGuests, updateGuestField, deleteGuest, deleteGuests
 
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
 
+function joinNames(names) {
+  if (names.length <= 1) return names[0] || ''
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`
+}
+
 // ─── CSV helpers ──────────────────────────────────────────────────────────────
 function parseCSVLine(line) {
   const result = []
@@ -282,12 +288,12 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
 
   const previewGuest = withEmail[0]
   const previewName = previewGuest?.primary_guest_name?.split(' ')[0] || 'Guest'
-  const previewPartner = (previewGuest?.party_members || []).find(m => m.attending && m.name?.trim())
-  const previewPartnerName = previewPartner?.name?.trim().split(' ')[0]
+  const previewPartners = (previewGuest?.party_members || []).filter(m => m.attending && m.name?.trim())
+  const previewPartnerNames = previewPartners.map(m => m.name.trim().split(' ')[0])
   const previewConfirmed = previewGuest?.rsvp_status === 'attending'
   const previewMeals = [
     previewGuest?.primary_meal_choice ? { name: previewName, meal: previewGuest.primary_meal_choice } : null,
-    previewPartner?.meal_choice ? { name: previewPartnerName, meal: previewPartner.meal_choice } : null,
+    ...previewPartners.map(m => m.meal_choice ? { name: m.name.trim().split(' ')[0], meal: m.meal_choice } : null),
   ].filter(Boolean)
   const previewMealList = previewMeals.map(m => `${m.name}: ${m.meal.charAt(0).toUpperCase() + m.meal.slice(1)}`).join('\n')
   const previewBodyText = body.includes('{{meals}}')
@@ -440,7 +446,7 @@ function EmailModal({ guests, rsvpDeadline, onClose }) {
                   <p className="font-body text-xs text-muted"><span className="text-ink font-medium">Subject:</span> {subject || '—'}</p>
                 </div>
                 <div className="border-t border-divider pt-3">
-                  <p className="font-body text-sm text-ink mb-1">Dear {previewName}{previewPartnerName ? ` and ${previewPartnerName}` : ''},</p>
+                  <p className="font-body text-sm text-ink mb-1">Dear {joinNames([previewName, ...previewPartnerNames])},</p>
                   <p className="font-body text-xs text-muted" style={{ whiteSpace: 'pre-line' }}>{previewBodyText}</p>
                   {!previewConfirmed && (
                     <>

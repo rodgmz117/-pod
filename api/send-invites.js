@@ -70,12 +70,12 @@ export default async function handler(req, res) {
     const isConfirmed = guest.rsvp_status === 'attending'
     const rsvpUrl   = `${SITE_URL}/#rsvp?name=${encodeURIComponent(guest.primary_guest_name)}`
 
-    const attendingPartner = (guest.party_members || []).find(m => m.attending && m.name?.trim())
-    const partnerFirstName = attendingPartner?.name?.trim().split(' ')[0]
+    const attendingPartners = (guest.party_members || []).filter(m => m.attending && m.name?.trim())
+    const partnerFirstNames = attendingPartners.map(m => m.name.trim().split(' ')[0])
 
     const meals = [
       guest.primary_meal_choice ? { name: firstName, meal: guest.primary_meal_choice } : null,
-      attendingPartner?.meal_choice ? { name: partnerFirstName, meal: attendingPartner.meal_choice } : null,
+      ...attendingPartners.map(m => m.meal_choice ? { name: m.name.trim().split(' ')[0], meal: m.meal_choice } : null),
     ].filter(Boolean)
 
     return {
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
         to:   email,
         replyTo: CONTACT_EMAIL,
         subject,
-        html: buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }),
+        html: buildHtml({ firstName, partnerFirstNames, body, rsvpUrl, deadlineText, isConfirmed, meals }),
       },
     }
   })
@@ -136,8 +136,14 @@ function formatDeadline(dateStr) {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
-function buildHtml({ firstName, partnerFirstName, body, rsvpUrl, deadlineText, isConfirmed, meals }) {
-  const greeting = partnerFirstName ? `Dear ${firstName} and ${partnerFirstName},` : `Dear ${firstName},`
+function joinNames(names) {
+  if (names.length <= 1) return names[0] || ''
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`
+}
+
+function buildHtml({ firstName, partnerFirstNames, body, rsvpUrl, deadlineText, isConfirmed, meals }) {
+  const greeting = `Dear ${joinNames([firstName, ...partnerFirstNames])},`
 
   const mealList = meals.map(m => `<strong>${m.name}</strong>: ${capitalize(m.meal)}`).join('<br>')
 
